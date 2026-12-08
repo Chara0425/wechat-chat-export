@@ -284,7 +284,7 @@ class App:
         except Exception as e:
             self._log(f"建文件失败：{e}", "warn")
             return
-        self.acc, self.last_raw, self.batches = [], None, 0
+        self.acc, self.last_raw, self.batches = [], self._clip(), 0  # 开始前剪贴板里的旧内容不算
         self.running = True
         self.entry.configure(state="disabled")
         self.start_btn.set("③ 停止并保存", bg=STOPRED, hover="#9E4836")
@@ -293,6 +293,7 @@ class App:
         self.count_lbl.configure(text="0")
         self.batch_lbl.configure(text="")
         self._log(f"开始收集 → {self.out_path}", "ok")
+        self._log("开始前剪贴板里已有的内容不算，只收现在起新复制的。", "muted")
         self._poll()
 
     def _stop(self):
@@ -306,13 +307,16 @@ class App:
         self.state_lbl.configure(text="已保存", fg=SUB)
         self._log(f"结束：共 {self.batches} 批，{len(self.acc)} 条 → {self.out_path}", "ok")
 
+    def _clip(self):
+        try:
+            return self.root.clipboard_get()
+        except Exception:
+            return None
+
     def _poll(self):
         if not self.running:
             return
-        try:
-            txt = self.root.clipboard_get()
-        except Exception:
-            txt = None
+        txt = self._clip()
         if txt and txt != self.last_raw:
             self.last_raw = txt
             new = parse_blocks(txt)
