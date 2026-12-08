@@ -111,10 +111,11 @@ def run(out_path, poll=0.4):
     d = os.path.dirname(os.path.abspath(out_path))
     os.makedirs(d, exist_ok=True)
     acc = []            # 累计消息 (sender, time, content)
-    last_raw = None
+    last_raw = _get_clip()  # 开始前剪贴板里的旧内容不算
     batches = 0
     print(f"[*] 开始收集 -> {os.path.abspath(out_path)}")
     print("[*] 切到微信，对着聊天：多选 -> 复制，重复（每批可和上批重叠几条，自动去重）。Ctrl+C 结束。")
+    print("[*] 开始前剪贴板里已有的内容不算，只收现在起新复制的。")
     open(out_path, "w", encoding="utf-8").close()
     try:
         while True:
